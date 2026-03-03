@@ -71,12 +71,13 @@ air_temp2022 <- weather_station %>%
   filter(year(DateF) == 2022 & month(DateF) == 1)
 
 airMA2022 <- numeric()
+# Calculate a rolling average every 8 15 minute interval
 for(i in 8:length(air_temp2022$AirTemp))
 {
   airMA2022[i] <- mean(air_temp2022$AirTemp[(i-7):i])
 }
 
-# Append the moving average with weather_station (CHECK FOR ACCURACY)
+# Append the moving average with weather_station
 air_temp2022$air_MA <- airMA2022
 
 # Make a plot of the 15 minute air temperature and the rolling average
@@ -90,7 +91,6 @@ ggplot(air_temp2022, aes(x = DateEST, y = air_MA)) +
 
 
 # Homework ----
-# Question 1
 # Question 2
 # Create a column that indicates if the battery voltage falls below 8.5 Volts
 weather_station$failed_batt_volt <- ifelse(
@@ -98,8 +98,8 @@ weather_station$failed_batt_volt <- ifelse(
   TRUE
 )
 # Question 3
-# You should also create a function that checks for observations that are in 
-# unrealistic data ranges in air temperature and solar radiation
+# Create a function that returns any observations that satisfies any of the
+# following conditions about solar radiation and air temperature
 check_unrealistic_airtemp_and_solar_rad <- function(data) {
   return( data %>%
     filter(
@@ -112,6 +112,7 @@ check_unrealistic_airtemp_and_solar_rad <- function(data) {
 }
 
 # Question 4
+# Get data from January to March in 2021
 winter_air_temp2021 <- weather_station %>%
   filter(
     month(DateEST) >= 1 & month(DateEST) <= 3,
@@ -128,12 +129,14 @@ ggplot(winter_air_temp2021, aes(x = DateEST, y = AirTemp)) +
   )
 
 # Question 5
+# Get observations that are between March and April in 2021
 tot_daily_precip_mar_april_2021 <- weather_station %>%
   filter(
     year(DateEST) == 2021,
     month(DateEST) >= 3 & month(DateEST) <= 4,
   )
 
+# Loop through all observations 
 for (i in 1:length(tot_daily_precip_mar_april_2021$AirTemp)) {
   # Get the current air temperature
   curr_air_temp <- tot_daily_precip_mar_april_2021$AirTemp[i]
@@ -145,6 +148,9 @@ for (i in 1:length(tot_daily_precip_mar_april_2021$AirTemp)) {
     tot_daily_precip_mar_april_2021$AirTemp[i] <- NA
   }
 }
+
+# Calculate how many NAs
+sum(is.na(tot_daily_precip_mar_april_2021$AirTemp))
 
 # Question 6
 # Combine all soil .csv files
@@ -177,4 +183,6 @@ timeCheck <- function(x, t)
 }
 
 timeCheck(soilData$TimestampF, 3600)
+
+# Check how many observations that do not fall within the time interval
 length(timeCheck(soilData$TimestampF, 3600))
